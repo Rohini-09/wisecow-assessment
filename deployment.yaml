@@ -1,28 +1,57 @@
 
 apiVersion: apps/v1
 kind: Deployment
-
 metadata:
   name: wisecow
-
+  labels:
+    app: wisecow
 spec:
   replicas: 1
-
   selector:
     matchLabels:
       app: wisecow
-
   template:
     metadata:
       labels:
         app: wisecow
-
     spec:
+      imagePullSecrets:
+        - name: ghcr-secret
+
       containers:
         - name: wisecow
-          image: wisecow:v1
-          imagePullPolicy: IfNotPresent
+          image: ghcr.io/rohini-09/wisecow:latest
+          imagePullPolicy: Always
 
           ports:
-            - containerPort: 4499
+            - name: http
+              containerPort: 4499
               protocol: TCP
+
+          readinessProbe:
+            tcpSocket:
+              port: 4499
+            initialDelaySeconds: 5
+            periodSeconds: 10
+
+          livenessProbe:
+            tcpSocket:
+              port: 4499
+            initialDelaySeconds: 15
+            periodSeconds: 20
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            seccompProfile:
+              type: RuntimeDefault
+
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 128Mi

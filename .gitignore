@@ -1,0 +1,9 @@
+
+# TLS certificates and private keys
+*.key
+*.crt
+*.csr
+*.srl
+
+# Local certificate configuration
+# Keep openssl.cnf tracked for reproducibility

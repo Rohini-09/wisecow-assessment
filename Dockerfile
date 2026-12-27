@@ -5,6 +5,7 @@ FROM ubuntu:24.04
 # Install required dependencies
 RUN apt-get update && apt-get install -y \
     bash \
+    python3 \
     fortune-mod \
     cowsay \
     netcat-openbsd \
@@ -19,6 +20,7 @@ WORKDIR /app
 
 # Copy application into container
 COPY wisecow.sh .
+COPY server.py .
 
 # Create a non-root user and set permissions
 RUN useradd --system --no-create-home --shell /usr/sbin/nologin wisecow \
@@ -32,4 +34,4 @@ USER wisecow
 EXPOSE 4499
 
 # Start the application
-CMD ["./wisecow.sh"]
+CMD ["python3", "server.py"]
