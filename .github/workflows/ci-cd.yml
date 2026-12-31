@@ -1,3 +1,4 @@
+
 name: Wisecow CI/CD
 
 on:
@@ -30,3 +31,14 @@ jobs:
           context: .
           push: true
           tags: ghcr.io/rohini-09/wisecow:latest
+
+  deploy:
+    needs: build-and-push
+    runs-on: [self-hosted, Windows, X64]
+
+    steps:
+      - name: Update Kubernetes deployment
+        shell: powershell
+        run: |
+          kubectl rollout restart deployment/wisecow
+          kubectl rollout status deployment/wisecow --timeout=180s
